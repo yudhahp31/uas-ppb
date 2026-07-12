@@ -1,24 +1,36 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Stack } from "expo-router";
+import { useEffect, useState } from "react";
+import { Text, View } from "react-native";
+import { initDatabase } from "../database";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+export default function Layout() {
+  const [dbInitialized, setDbInitialized] = useState(false);
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+  useEffect(() => {
+    const setupDB = async () => {
+      try {
+        await initDatabase();
+        setDbInitialized(true);
+      } catch (e) {
+        console.error("Gagal inisiasi database", e);
+      }
+    };
+    setupDB();
+  }, []);
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  if (!dbInitialized) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Text>Loading Database...</Text>
+      </View>
+    );
+  }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack>
+      <Stack.Screen name="index" options={{ title: "UAS" }} />
+      <Stack.Screen name="add" options={{ title: "Tambah" }} />
+      <Stack.Screen name="detail/[id]" options={{ title: "Detail" }} />
+    </Stack>
   );
 }
